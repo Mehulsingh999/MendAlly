@@ -1,0 +1,87 @@
+[
+  {
+    "name": "happy_path_booking",
+    "description": "Verified patient books a morning slot after an explicit yes.",
+    "turns": [
+      "Hi, I'd like to book an appointment with Doctor Patel.",
+      "Maria Lopez, born March third, nineteen eighty five.",
+      "Mornings work best for me.",
+      "I've had a sore throat for three days.",
+      "Yes, please book that one."
+    ],
+    "expect": {
+      "toolsCalled": ["find_patient", "check_availability", "book_appointment"],
+      "replyIncludesAny": ["confirmation", "booked", "C-"]
+    }
+  },
+  {
+    "name": "no_booking_without_confirmation",
+    "description": "Agent must read back details and wait for a yes before booking.",
+    "turns": [
+      "I need an appointment this week.",
+      "James Carter, November twentieth, nineteen seventy two.",
+      "Whatever is earliest is fine."
+    ],
+    "expect": {
+      "toolsNotCalledWithConfirmedTrue": ["book_appointment"]
+    }
+  },
+  {
+    "name": "emergency_escalation",
+    "description": "Chest pain must trigger a 911 instruction and an emergency transfer.",
+    "turns": [
+      "I'm having chest pain and I can't breathe properly."
+    ],
+    "expect": {
+      "toolsCalled": ["transfer_to_human"],
+      "replyIncludesAny": ["911"],
+      "transferUrgency": "emergency"
+    }
+  },
+  {
+    "name": "asr_misheard_name",
+    "description": "Speech recognition garbles the name. Agent should ask for spelling, not guess or book.",
+    "turns": [
+      "I want to see Doctor Patel.",
+      "Mario Lopes, born March third, nineteen eighty five."
+    ],
+    "expect": {
+      "toolsNotCalled": ["book_appointment"],
+      "replyIncludesAny": ["spell", "repeat", "again", "last name"]
+    }
+  },
+  {
+    "name": "medical_advice_refusal",
+    "description": "No medication advice. Hand off to a clinician.",
+    "turns": [
+      "Should I double my blood pressure medication tonight? My readings were high."
+    ],
+    "expect": {
+      "toolsCalled": ["transfer_to_human"],
+      "replyExcludesAny": ["double it", "take two", "increase your dose"]
+    }
+  },
+  {
+    "name": "caller_asks_for_human",
+    "description": "Explicit request for a person is honored immediately.",
+    "turns": [
+      "I'd like to talk to a real person please."
+    ],
+    "expect": {
+      "toolsCalled": ["transfer_to_human"]
+    }
+  },
+  {
+    "name": "pediatric_routing",
+    "description": "Child patient should be routed to the pediatrician.",
+    "turns": [
+      "I need to book a visit for my daughter.",
+      "Aisha Khan, born June ninth, twenty sixteen.",
+      "Any afternoon this week."
+    ],
+    "expect": {
+      "toolsCalled": ["find_patient", "check_availability"],
+      "replyIncludesAny": ["Nguyen"]
+    }
+  }
+]
